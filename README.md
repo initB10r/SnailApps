@@ -16,7 +16,7 @@ die eigene HA-Adresse trägst du im Launcher unter **Bearbeiten** ein.
 Ist unter Windows 11 die **intelligente App-Steuerung** aktiv, startet nur eine
 signierte `snailapps.exe` („Eine Anwendungssteuerungsrichtlinie hat diese Datei
 blockiert“, os error 4551). Der Workflow signiert über
-[SignPath](https://signpath.org), sobald im Repo Folgendes eingetragen ist:
+[SignPath](https://signpath.org) (siehe [Code signing policy](#code-signing-policy)), sobald im Repo Folgendes eingetragen ist:
 
 - Variable `SIGNPATH_ORGANIZATION_ID`, Secret `SIGNPATH_API_TOKEN`
 - optional: `SIGNPATH_PROJECT_SLUG` (Standard `SnailApps`), `SIGNPATH_POLICY_SLUG`
@@ -214,6 +214,28 @@ npx tauri icon icons/snailapps-logo.png
 | PC fehlt in SnailTasks | SnailTasks einmal in SnailApps öffnen (nicht im Browser). |
 | Nach Neuinstallation startet der alte Launcher | Alten SnailApps über das Tray-Icon beenden, dann neu starten. |
 | „Start fehlgeschlagen … Anwendungssteuerungsrichtlinie“ (os error 4551) | Smart App Control blockiert die unsignierte exe – signierten Build aus den Releases verwenden (siehe oben). Lokale Builds sind dann ebenfalls blockiert. |
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/),
+certificate by [SignPath Foundation](https://signpath.org/).
+
+- Committers and reviewers: [initB10r](https://github.com/initB10r)
+- Approvers: [initB10r](https://github.com/initB10r)
+
+Signiert werden ausschließlich Builds, die GitHub Actions aus diesem Repository
+erzeugt (`.github/workflows/build.yml`); jede Signierung wird manuell freigegeben.
+
+### Privacy policy
+
+This program will not transfer any information to other networked systems
+unless specifically requested by the user or the person installing or
+operating it. SnailApps verbindet sich nur mit der Home-Assistant-Instanz und
+den Seiten, die der Benutzer selbst eingetragen hat.
+
+### Deinstallation
+
+Über Windows-Einstellungen → Apps → Installierte Apps → SnailApps → Deinstallieren.
 
 ## Lizenz
 
