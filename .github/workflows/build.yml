@@ -1,0 +1,131 @@
+name: Build
+
+# Baut SnailApps unter Windows. Ist SignPath eingerichtet (Repo-Variable
+# SIGNPATH_ORGANIZATION_ID + Secret SIGNPATH_API_TOKEN), werden erst die exe und
+# dann der Installer signiert, sonst entsteht ein unsignierter Build.
+# Ein Tag v* (z. B. v0.3.2) erzeugt zusätzlich ein GitHub-Release.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && github.event_name != 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: npm install
+        run: npm install
+
+      # 1) Nur die exe bauen, damit sie vor dem Verpacken signiert werden kann.
+      - name: Build (ohne Installer)
+        run: npx tauri build --no-bundle
+
+      - name: exe für SignPath hochladen
+        if: env.SIGN == 'true'
+        id: upload-exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-exe
+          path: src-tauri/target/release/snailapps.exe
+
+      - name: exe signieren (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'SnailApps' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_EXE_CONFIG || 'exe' }}
+          github-artifact-id: ${{ steps.upload-exe.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-exe
+
+      - name: Signierte exe übernehmen
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          Copy-Item signed-exe/snailapps.exe src-tauri/target/release/snailapps.exe -Force
+          $s = Get-AuthenticodeSignature src-tauri/target/release/snailapps.exe
+          if ($s.Status -ne 'Valid') { throw "exe-Signatur ungültig: $($s.Status)" }
+
+      # 2) Installer aus der (ggf. signierten) exe erzeugen.
+      - name: Installer bauen
+        run: npx tauri bundle --bundles nsis
+
+      - name: Installer finden
+        id: setup
+        shell: pwsh
+        run: |
+          $f = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          if (-not $f) { throw 'Kein Installer gefunden' }
+          "path=$($f.FullName -replace '\\','/')" >> $env:GITHUB_OUTPUT
+          "name=$($f.Name)" >> $env:GITHUB_OUTPUT
+
+      - name: Installer für SignPath hochladen
+        if: env.SIGN == 'true'
+        id: upload-setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-setup
+          path: ${{ steps.setup.outputs.path }}
+
+      - name: Installer signieren (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'SnailApps' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_SETUP_CONFIG || 'installer' }}
+          github-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-setup
+
+      - name: Ergebnis zusammenstellen
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          if ($env:SIGN -eq 'true') {
+            Copy-Item "signed-setup/${{ steps.setup.outputs.name }}" dist/
+          } else {
+            Copy-Item "${{ steps.setup.outputs.path }}" dist/
+          }
+          Get-ChildItem dist | ForEach-Object {
+            $s = Get-AuthenticodeSignature $_.FullName
+            "$($_.Name): Signatur $($s.Status)"
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SnailApps-setup
+          path: dist/*
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

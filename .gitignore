@@ -1,0 +1,15 @@
+# Node
+node_modules/
+npm-debug.log
+package-lock.json
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local overrides
+apps.local.json

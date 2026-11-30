@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Offene Hinweise</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { padding: 14px 16px; }
+    .top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .top h1 { font-size: 17px; margin: 0; flex: 1; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .hint { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px; background: #fff; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; margin-top: 5px; flex-shrink: 0; }
+    .body { flex: 1; min-width: 0; }
+    .t { font-weight: 700; font-size: 13.5px; }
+    .m { color: #475569; font-size: 12px; white-space: pre-line; margin-top: 2px; max-height: 5.4em; overflow: hidden; }
+    .when { color: #94a3b8; font-size: 11px; margin-top: 4px; }
+    .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .acts button { padding: 4px 10px; font-size: 12px; }
+    .tasks { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .task { display: flex; align-items: center; gap: 4px; border-top: 1px solid #f1f5f9; padding-top: 4px; }
+    .task .tt { flex: 1; min-width: 0; font-size: 12px; color: #475569; }
+    .task button { padding: 2px 8px; font-size: 12px; }
+    .empty { color: #94a3b8; font-style: italic; padding: 20px 0; text-align: center; }
+    @media (prefers-color-scheme: dark) { .hint { background: #0f172a; border-color: #1e293b; } .m { color: #cbd5e1; } }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1 id="head">Offene Hinweise</h1>
+    <button id="snoozeAll" class="ghost small" type="button" hidden>Erneut erinnern …</button>
+    <button id="closeAll" class="ghost small" type="button" hidden>Alle schließen</button>
+  </div>
+  <div class="list" id="list"></div>
+  <script src="hints.js" type="module"></script>
+</body>
+</html>

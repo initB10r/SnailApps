@@ -1,0 +1,26 @@
+{
+  "haBaseUrl": "http://homeassistant.local:8123",
+  "apps": [
+    {
+      "id": "snailtasks",
+      "name": "SnailTasks",
+      "url": "http://homeassistant.local:8123/snailtasks-app",
+      "icon": "icons/snailtasks.png",
+      "color": "#0f766e"
+    },
+    {
+      "id": "frigate",
+      "name": "Frigate",
+      "url": "http://homeassistant.local:8123/frigate-app",
+      "icon": "icons/frigate.png",
+      "color": "#1e3a5f"
+    },
+    {
+      "id": "snailcart",
+      "name": "SnailCart",
+      "url": "http://homeassistant.local:8123/snailcart-app",
+      "icon": "icons/snailcart.png",
+      "color": "#8a5a1c"
+    }
+  ]
+}

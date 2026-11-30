@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SnailApps</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="hrow">
+      <h1>SnailApps</h1>
+      <button id="editToggle" class="ghost" type="button">Bearbeiten</button>
+    </div>
+    <p id="sub">Wähle eine App — sie öffnet als eigenes Fenster mit eigenem Taskleisten-Icon.</p>
+  </header>
+
+  <main id="grid" class="grid" aria-live="polite">
+    <p class="empty" id="empty">Lade …</p>
+  </main>
+
+  <section id="editor" hidden>
+    <div id="elist" class="elist"></div>
+    <button id="addBtn" class="add" type="button">＋ Neue App</button>
+
+    <div class="notify">
+      <h3>Windows-Benachrichtigungen</h3>
+      <p class="hint">Hinweise aus SnailTasks erscheinen als Windows-Meldung – farbig je Priorität. Es ist kein Token
+        nötig: Öffne eine App (z. B. SnailTasks) und melde dich bei Home Assistant an, mit
+        <b>„Angemeldet bleiben“</b>. SnailApps übernimmt diese Anmeldung und merkt sie sich sicher in der
+        Windows-Anmeldeinformationsverwaltung. Beim ersten Öffnen von SnailTasks trägt sich dieser PC dort
+        automatisch ein.</p>
+      <div class="kv"><span>HA-Anmeldung</span><span id="authState">…</span>
+        <button id="logoutBtn" class="ghost small" type="button" hidden>Abmelden</button></div>
+      <div class="kv"><span>Dieser PC</span><span id="pcName">…</span></div>
+      <label class="check"><input id="autostart" type="checkbox" /> Mit Windows starten (im Infobereich)</label>
+      <label class="check"><input id="persistent" type="checkbox" /> Hinweise bleiben stehen, bis ich sie schließe</label>
+      <div class="kv"><span>Vorschau</span>
+        <span class="prev">
+          <button class="ghost small" type="button" data-prev="hoch|0">🔴 hoch</button>
+          <button class="ghost small" type="button" data-prev="mittel|0">🟠 mittel</button>
+          <button class="ghost small" type="button" data-prev="niedrig|0">🟢 niedrig</button>
+          <button class="ghost small" type="button" data-prev="keine|-1">⚪ leise</button>
+          <button class="ghost small" type="button" data-prev="hoch|2">🚨 Notfall</button>
+        </span></div>
+      <details class="adv">
+        <summary>Erweitert: langlebiges HA-Token (optional)</summary>
+        <p class="hint">Nur nötig, wenn die Anmeldung oben nicht klappt. In Home Assistant → Profil → Sicherheit →
+          Langlebige Zugangs-Token.</p>
+        <label class="fld">HA-Adresse
+          <input id="haBase" type="text" placeholder="https://dein-ha:8123" />
+        </label>
+        <label class="fld">HA-Token
+          <input id="haToken" type="password" placeholder="leer = Anmeldung oben verwenden" autocomplete="off" />
+        </label>
+        <div class="actions">
+          <span id="tokenMsg" class="hint"></span>
+          <span class="sp"></span>
+          <button id="saveNotify" class="primary" type="button">Speichern</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <footer><span id="nstatus"></span> <button id="hintsBtn" class="ghost small" type="button" hidden></button></footer>
+
+  <div id="overlay" class="overlay" hidden>
+    <div class="dialog">
+      <h2 id="formTitle">Neue App</h2>
+      <label class="fld">Titel
+        <input id="fTitle" type="text" placeholder="z. B. SnailTasks" />
+      </label>
+      <label class="fld">URL
+        <input id="fUrl" type="text" placeholder="https://…" />
+      </label>
+      <p id="urlHint" class="hint"></p>
+      <label class="fld">Logo (PNG, JPG, WebP oder SVG)
+        <div class="logorow">
+          <img id="fLogoPrev" class="logoprev" alt="" hidden />
+          <span id="fLogoFallback" class="logoprev fallback">?</span>
+          <input id="fLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" />
+        </div>
+      </label>
+      <p id="formErr" class="err"></p>
+      <div class="actions">
+        <button id="fDelete" class="danger" type="button" hidden>Löschen</button>
+        <span class="sp"></span>
+        <button id="fCancel" class="ghost" type="button">Abbrechen</button>
+        <button id="fSave" class="primary" type="button">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="launcher.js" type="module"></script>
+</body>
+</html>

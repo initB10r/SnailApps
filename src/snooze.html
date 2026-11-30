@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Erneut erinnern</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { padding: 16px; display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; margin: 0; }
+    .head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+    .what { font-weight: 700; margin: 0; flex: 1; }
+    #count { color: #64748b; font-size: 12px; }
+    #all { padding: 2px 8px; font-size: 12px; }
+    .items { flex: 1; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .item { display: flex; gap: 8px; align-items: flex-start; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+    .item input { margin-top: 3px; }
+    .item.single input { display: none; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; margin-top: 5px; flex-shrink: 0; }
+    .body { display: flex; flex-direction: column; min-width: 0; }
+    .t { font-weight: 600; font-size: 13px; }
+    .l { color: #64748b; font-size: 11.5px; white-space: pre-line; max-height: 4.2em; overflow: hidden; }
+    .msg { color: #e11d48; font-size: 12px; margin: 0 0 8px; }
+    .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .opts button { padding: 10px 6px; font-size: 13px; font-weight: 700; border-radius: 10px; }
+    .opts button:disabled { opacity: .4; }
+    .opts .wide { grid-column: span 3; }
+    .row { display: flex; justify-content: flex-end; margin-top: 12px; }
+    @media (prefers-color-scheme: dark) { .item { border-color: #1e293b; } .l { color: #94a3b8; } }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <p class="what">Erneut erinnern</p>
+    <span id="count"></span>
+    <button id="all" class="ghost" type="button" hidden>Alle</button>
+  </div>
+  <div class="items" id="items"></div>
+  <p class="msg" id="msg"></p>
+  <div class="opts" id="opts"></div>
+  <div class="row"><button id="cancel" class="ghost" type="button">Abbrechen</button></div>
+  <script src="snooze.js" type="module"></script>
+</body>
+</html>
