@@ -91,10 +91,11 @@ frischen Windows meist an ist und signierte eigene Programme trotzdem blockiert.
    prüft mit `4-Audit-auswerten.ps1`.
 
 5. **SnailApps installieren**
-   - Installer laden: <https://github.com/initB10r/SnailApps/releases>
+   - Installer laden: <https://github.com/initB10r/SnailApps/releases> und nach
+     `D:\Projekte\snailApps\builds\` legen (von Git ignoriert)
    - Installer signieren, dann ausführen:
      ```powershell
-     powershell -ExecutionPolicy Bypass -File .\Signieren.ps1 "$env:USERPROFILE\Downloads\SnailApps_0.3.1_x64-setup.exe"
+     powershell -ExecutionPolicy Bypass -File .\Signieren.ps1 D:\Projekte\snailApps\builds\SnailApps_<Version>_x64-setup.exe
      ```
    - Nach der Installation die installierten Dateien signieren:
      ```powershell

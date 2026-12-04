@@ -16,3 +16,6 @@ apps.local.json
 
 # App Control: erzeugte Richtlinie/Zertifikat (lokal)
 appcontrol/out/
+
+# Heruntergeladene, lokal signierte Installer
+builds/
