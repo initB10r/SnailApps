@@ -45,7 +45,7 @@ Start-Process powershell -Verb RunAs -ArgumentList '-NoExit','-ExecutionPolicy',
 |---|---|
 | Zertifikat `CN=Snail Local Code Signing` erstellt | ✅ 04.12.2026, Fingerabdruck `8C379CDCD29C3763CDA6EB61FDFB2081AF899F07`, gültig 10 Jahre |
 | `D:\Tools\snailHome.exe` signiert | ✅ 04.12.2026 |
-| `%LOCALAPPDATA%\SnailApps\snailapps.exe` + `uninstall.exe` signiert (SnailApps 0.3.1) | ✅ 04.12.2026 |
+| `%LOCALAPPDATA%\SnailApps\snailapps.exe` + `uninstall.exe` signiert (SnailApps 0.3.2) | ✅ 04.12.2026 |
 | Smart App Control | ⚠️ **aus** (seit 04.12.2026). Im Moment ist **gar keine** App-Kontrolle aktiv. |
 | Richtlinie im Audit-Modus | ✅ seit 04.12.2026 13:21, ID `{5A198BC7-B6E5-427B-9091-569100ACAC64}` |
 | Audit ausgewertet | ⬜ offen: nach einigen Tagen `4-Audit-auswerten.ps1` |
@@ -159,6 +159,8 @@ selbst signierten Programme dann wieder nicht.
 - Restrisiko: Schadsoftware, die bereits als dein Benutzer läuft, könnte den
   Schlüssel zum Signieren benutzen. Aus dem Netz geladene Programme werden
   dagegen weiter wie bei SAC geprüft.
+- Ein signierter NSIS-Installer erzeugt ein `uninstall.exe` mit einem kaputten
+  Signatur-Verweis. `Signieren.ps1` repariert das automatisch vor dem Signieren.
 - Die Richtlinie aktualisiert sich nicht selbst (siehe „Wenn etwas blockiert wird“, Punkt 4).
 - Beim SnailApps-Installer (NSIS) ist noch offen, ob seine entpackten Hilfs-DLLs
   in `%TEMP%` durchgelassen werden. Der Audit-Modus zeigt es.
