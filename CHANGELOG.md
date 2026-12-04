@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 – 2026-12-04
+- **„Öffnen“ zeigt die Aufgabe:** Bei Hinweisen zu genau einer Aufgabe (Erinnerung, Nachhaken, Rückmeldung, einzelne überfällige Aufgabe) – im Windows-Hinweis wie unter „Offene Hinweise“ – öffnet SnailTasks direkt den Raum und die Aufgabe statt der Raumübersicht. Braucht SnailTasks ab 3.18.1.
+- Technisch: App-Start mit `--task <id>`; das Fenster hängt `?snailtask=<id>` an die URL und legt die ID zusätzlich in `sessionStorage` ab (übersteht die HA-Anmeldung).
+
 ## 0.3.1 – 2026-10-09
 - Jede überfällige Aufgabe bekommt ein eigenes Hinweisfenster („🟠 Titel“ / „Überfällig seit 01.06. · Raum › Bereich“) statt einer Sammelmeldung – höchstens 2 gleichzeitig, die nächste erscheint nach dem Schließen. Öffnen, Erneut erinnern und Schließen gelten damit je Aufgabe.
 

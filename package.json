@@ -1,6 +1,6 @@
 {
   "name": "snailapps",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "description": "Windows-Wrapper für Home-Assistant-Apps (Tauri) — je App eigenes Fenster & Taskleisten-Icon",
   "scripts": {

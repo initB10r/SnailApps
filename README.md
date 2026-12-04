@@ -158,7 +158,7 @@ dieser PC, **Mit Windows starten** und eine **Vorschau** der Hinweise. Ein
 langlebiges HA-Token lässt sich unter „Erweitert“ weiterhin eintragen (optional).
 
 **Darstellung:** Standardmäßig bleibt jeder Hinweis stehen, bis du ihn schließt (wie bei
-Chrome), mit den Knöpfen „Öffnen“ (öffnet SnailTasks), **„Erneut erinnern …“** und
+Chrome), mit den Knöpfen „Öffnen“ (öffnet SnailTasks direkt bei der Aufgabe), **„Erneut erinnern …“** und
 „Schließen“. „Erneut erinnern …“ öffnet ein kleines Fenster mit 5/10/15/30/45 Min.,
 1/1,5/2/3/4 Std., „Heute 18:00“ (bis 17 Uhr) und „Morgen 8:00“; die Wiedervorlage liegt in
 `%APPDATA%\SnailApps\snoozes.json` und übersteht Neustarts. (Windows erlaubt in einem Hinweis

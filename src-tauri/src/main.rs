@@ -123,13 +123,24 @@ fn save_config(config: serde_json::Value) -> Result<(), String> {
 
 #[tauri::command]
 fn launch_app(id: String) -> Result<(), String> {
+    launch_app_task(id, None)
+}
+
+// App starten und (optional) direkt eine Aufgabe öffnen: "--task <id>".
+fn launch_app_task(id: String, task: Option<String>) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    std::process::Command::new(exe)
-        .arg("--app")
-        .arg(&id)
-        .spawn()
-        .map_err(|e| e.to_string())?;
+    let mut cmd = std::process::Command::new(exe);
+    cmd.arg("--app").arg(&id);
+    if let Some(t) = task.filter(|t| valid_task_id(t)) {
+        cmd.arg("--task").arg(t);
+    }
+    cmd.spawn().map_err(|e| e.to_string())?;
     Ok(())
+}
+
+// Aufgaben-IDs von SnailTasks: nur Buchstaben, Ziffern, _ und - (landen in URL und Skript).
+fn valid_task_id(t: &str) -> bool {
+    !t.is_empty() && t.len() <= 40 && t.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
 // --- PC-Kennung ---------------------------------------------------------------
@@ -308,6 +319,13 @@ struct TaskRef {
 }
 fn task_key(t: &TaskRef) -> String {
     match &t.id { serde_json::Value::String(s) => s.clone(), v => v.to_string() }
+}
+// Genau eine Aufgabe im Hinweis? Dann öffnet "Öffnen" direkt diese.
+fn single_task_id(req: &ToastReq) -> Option<String> {
+    match req.tasks.as_deref() {
+        Some([t]) => Some(task_key(t)),
+        _ => None,
+    }
 }
 // Ein Fenster für eine Aufgabe aus einer Sammelmeldung.
 // Zeile vom Server: "01.06. — Titel (Raum › Bereich) · ohne Zuständigen"
@@ -595,7 +613,7 @@ fn display_toast(id: String, req: ToastReq) -> Result<(), String> {
             _ => {
                 hint_close(&tid);
                 if let Some(app) = &again.open_app {
-                    let _ = launch_app(app.clone());
+                    let _ = launch_app_task(app.clone(), single_task_id(&again));
                 }
             }
         }
@@ -879,13 +897,15 @@ fn hint_action(id: String, action: String) {
     match action.as_str() {
         "snooze" => open_snooze_window(&id),
         "open" if id.contains('|') => {
-            let hint = id.split('|').next().unwrap_or_default();
-            if let Some(a) = shown_req(hint).and_then(|r| r.open_app) { let _ = launch_app(a); }
+            let (hint, task) = id.split_once('|').unwrap_or_default();
+            if let Some(a) = shown_req(hint).and_then(|r| r.open_app) { let _ = launch_app_task(a, Some(task.to_string())); }
         }
         "open" => {
-            let app = SHOWN.lock().ok().and_then(|l| l.iter().find(|(i, _)| *i == id).and_then(|(_, r)| r.open_app.clone()));
+            let req = shown_req(&id);
             hint_close(&id);
-            if let Some(a) = app { let _ = launch_app(a); }
+            if let Some(r) = req {
+                if let Some(a) = r.open_app.clone() { let _ = launch_app_task(a, single_task_id(&r)); }
+            }
         }
         _ => hint_close(&id),
     }
@@ -974,7 +994,7 @@ fn set_app_user_model_id(id: &str) {
     }
 }
 
-fn open_app_window(app: &tauri::AppHandle, id: &str) -> Result<(), Box<dyn std::error::Error>> {
+fn open_app_window(app: &tauri::AppHandle, id: &str, task: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
     let cfg = load_config()?;
     let base = cfg
         .get("haBaseUrl")
@@ -1005,7 +1025,13 @@ fn open_app_window(app: &tauri::AppHandle, id: &str) -> Result<(), Box<dyn std::
                 .map(|p| format!("{}{}", base, p))
         })
         .ok_or("keine URL konfiguriert")?;
-    let parsed: tauri::Url = url.parse()?;
+    let mut parsed: tauri::Url = url.parse()?;
+    // Aufgabe direkt öffnen: SnailTasks liest ?snailtask=<id> (auch von der HA-Seite
+    // um das Ingress-iframe) bzw. sessionStorage – Letzteres übersteht die HA-Anmeldung.
+    let task = task.filter(|t| valid_task_id(t));
+    if let Some(t) = task {
+        parsed.query_pairs_mut().append_pair("snailtask", t);
+    }
 
     let mut builder = tauri::WebviewWindowBuilder::new(
         app,
@@ -1026,6 +1052,15 @@ fn open_app_window(app: &tauri::AppHandle, id: &str) -> Result<(), Box<dyn std::
         }
         true
     });
+
+    if let Some(t) = task {
+        // Nur einmal je Fenster setzen (window.name bleibt über Seitenwechsel erhalten).
+        builder = builder.initialization_script(&format!(
+            "(function(){{try{{if((window.name||'').indexOf('snailtask-set')>=0)return;\
+             sessionStorage.setItem('snailtask','{}');window.name=(window.name||'')+' snailtask-set';}}catch(e){{}}}})();",
+            t
+        ));
+    }
 
     // Eigenes Fenster-/Taskleisten-Icon je App (Data-URL oder Datei).
     let icon_str = app_cfg
@@ -1117,6 +1152,12 @@ fn main() {
         .position(|a| a == "--app")
         .and_then(|i| args.get(i + 1))
         .cloned();
+    // "Öffnen" in einer Benachrichtigung: diese Aufgabe direkt zeigen.
+    let task_arg: Option<String> = args
+        .iter()
+        .position(|a| a == "--task")
+        .and_then(|i| args.get(i + 1))
+        .cloned();
 
     #[cfg(windows)]
     {
@@ -1159,7 +1200,7 @@ fn main() {
         .setup(move |app| {
             match &app_id {
                 Some(id) => {
-                    if let Err(e) = open_app_window(app.handle(), id) {
+                    if let Err(e) = open_app_window(app.handle(), id, task_arg.as_deref()) {
                         eprintln!("open_app_window failed: {e}");
                     }
                 }
